@@ -1,0 +1,25 @@
+name: unpack-bundle
+on:
+  push:
+    paths:
+      - '*.zip'
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack bundle
+        run: |
+          set -e
+          for z in *.zip; do
+            [ -e "$z" ] || continue
+            unzip -o "$z" -d .
+            rm -f "$z"
+          done
+          git config user.name "instinct-agent"
+          git config user.email "instinct@users.noreply.github.com"
+          git add -A
+          git commit -m "Add app files from bundle" || echo "nothing to commit"
+          git push
